@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcelvision-inference
+spec:
+  replicas: 1
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: parcelvision-inference}
+  template:
+    metadata:
+      labels: {app: parcelvision-inference}
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: model
+          image: parcelvision/resnet18:1.0.0
+          ports: [{containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /ready, port: 8000}
+            initialDelaySeconds: 1
+            periodSeconds: 2
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: "2"
+              memory: "4Gi"
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+              nvidia.com/gpu: 1
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: parcelvision-inference
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: parcelvision-inference
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: External
+      external:
+        metric: {name: parcelvision_queue_depth}
+        target: {type: AverageValue, averageValue: "40"}

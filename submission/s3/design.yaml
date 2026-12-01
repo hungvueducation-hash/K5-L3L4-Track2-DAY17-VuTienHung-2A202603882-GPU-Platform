@@ -1,0 +1,48 @@
+app:
+  name: "ParcelVision 100-station classifier"
+  one_line: "Phân loại ảnh kiện hàng thời gian thực cho 100 trạm chia chọn."
+load:
+  peak_rps: 3000
+  peak_to_avg: 3
+  slo_p95_ms: 200
+  assumption_why: "100 trạm, mỗi trạm chụp tối đa 30 kiện/giây; trung bình bằng một phần ba giờ cao điểm."
+tiers:
+  - name: "ingest-api"
+    kind: "Deployment"
+    bound: "io"
+    load_share: 1.0
+    per_replica_rps: 500
+    target_util: 0.7
+    replicas_peak: 9
+    replicas_min: 3
+    latency_s: 0.015
+    in_flight: 45
+    cold_start_s: 2
+    scale_signal: "concurrency"
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: "resnet-inference"
+    kind: "Deployment"
+    bound: "gpu"
+    load_share: 1.0
+    per_replica_rps: 1681.7355780560595
+    target_util: 0.7
+    replicas_peak: 3
+    replicas_min: 1
+    latency_s: 0.07382699998561293
+    in_flight: 221.481
+    cold_start_s: 0.22046589996898547
+    scale_signal: "queue_depth"
+    gpu: {type: "NVIDIA L4 24GB", per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1: {X_gpu_img_s: 1681.7355780560595, T_cold_s: 0.22046589996898547}
+  from_s2: {queue_policy_p95_wait_s: 2, cpu_policy_p95_wait_s: 157}
+cost:
+  gpu_hour_usd: 0.80
+  gpu_hours_per_day_min: 24
+  gpu_hours_per_day_peak: 32
+  usd_per_1k_requests: 0.00030
+failure_modes:
+  - {what: "Camera gửi ảnh mờ hoặc sai exposure", detect: "blur_score và tỷ lệ confidence thấp theo station_id", respond: "yêu cầu chụp lại, chuyển lane thủ công và cảnh báo trạm"}
+  - {what: "Model pod Running nhưng trọng số chưa load", detect: "readiness /ready=false và model_load_seconds", respond: "không route traffic, giữ pod cũ đến khi pod mới Ready"}
+  - {what: "Burst làm queue ảnh vượt headroom", detect: "queue_depth, oldest_message_age và p95 wait", respond: "scale theo queue, ưu tiên kiện SLA cao và áp backpressure tại camera"}
+  - {what: "Prediction drift theo mẫu bao bì mới", detect: "class distribution drift và tỷ lệ operator override", respond: "canary model mới, lấy mẫu gán nhãn lại và rollback nếu lỗi tăng"}
