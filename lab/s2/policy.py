@@ -58,7 +58,25 @@ def policy_queue(obs: Obs, mem: dict) -> int:
       * a burst that lasts less than one cold start
       * scaling down too eagerly, then paying the cold start again
     """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    current = obs.ready + obs.starting
+    service_per_window = max(1.0, obs.capacity * DECIDE_EVERY)
+
+    # Keep enough workers for the observed arrival/service rate, plus enough
+    # capacity to drain the queue over the next decision window.
+    steady = obs.running / max(obs.capacity, 1e-9)
+    drain = obs.waiting / service_per_window
+    desired = max(MIN_WORKERS, math.ceil(steady + drain))
+
+    if obs.waiting > 0:
+        mem["last_busy"] = obs.t
+        return max(current, desired)
+
+    # Avoid dropping warm capacity only to pay the cold-start cost again.
+    last_busy = mem.setdefault("last_busy", obs.t)
+    cooldown = max(30.0, obs.cold_s)
+    if obs.t - last_busy < cooldown:
+        return current
+    return desired
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}

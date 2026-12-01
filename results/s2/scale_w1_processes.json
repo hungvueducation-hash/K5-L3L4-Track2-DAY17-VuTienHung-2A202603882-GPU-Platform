@@ -1,0 +1,36 @@
+{
+  "w": "w1",
+  "mode": "processes",
+  "seconds": {
+    "1": 2.1548671999480575,
+    "2": 1.2259544000262395,
+    "4": 0.8886818999890238,
+    "8": 0.7399865000043064
+  },
+  "time": 1796141006.663062,
+  "fingerprint": {
+    "python": "3.13.17",
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "cpu_count": 12,
+    "node_hash": "01eb01906bde",
+    "time": 1796141006.7004678,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce RTX 3050",
+      "driver": "610.88",
+      "memory": "8192 MiB",
+      "uuid_hash": "e338db6094b9"
+    },
+    "torch": "2.15.0+cu132",
+    "torch_cuda": "13.2",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3050",
+    "capability": [
+      8,
+      6
+    ],
+    "cudnn": 92600,
+    "mps_available": false
+  }
+}
