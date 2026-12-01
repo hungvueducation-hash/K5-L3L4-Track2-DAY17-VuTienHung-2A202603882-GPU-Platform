@@ -33,6 +33,6 @@ Hai policy dùng cùng trace seed 1190 và cold start 0,22 giây từ S1:
 | Policy | p95 wait | Vi phạm SLO | Worker-seconds | Late task-seconds | Cost |
 |---|---:|---:|---:|---:|---:|
 | CPU | 157 s | 94,63% | 241 | 149.714 | 30.183,8 |
-| Queue | 2 s | 0% | 395 | 0 | 395,0 |
+| Queue | 2 s | 0% | 430 | 0 | 430,0 |
 
-CPU của worker IO-bound chỉ quanh 15%, nên policy CPU không scale dù queue dài. Policy queue ước lượng worker cho tải đang phục vụ cộng backlog cần xả trong một decision window, tính cả worker đang starting và giữ warm capacity ít nhất `max(30 s, cold start)` trước khi scale down. Nó dùng thêm 154 worker-seconds nhưng loại bỏ hoàn toàn late penalty, giảm cost khoảng 98,7%.
+CPU của worker IO-bound chỉ quanh 15%, nên policy CPU không scale dù queue dài. Policy queue ước lượng worker cho tải đang phục vụ cộng backlog cần xả trong một decision window, tính cả worker đang starting và giữ warm capacity ít nhất `max(30 s, cold start)` trước khi scale down. Nó dùng thêm 189 worker-seconds nhưng loại bỏ hoàn toàn late penalty, giảm cost khoảng 98,6%.

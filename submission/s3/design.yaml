@@ -24,17 +24,17 @@ tiers:
     kind: "Deployment"
     bound: "gpu"
     load_share: 1.0
-    per_replica_rps: 1681.7355780560595
-    target_util: 0.7
+    per_replica_rps: 2440.177225114934
+    target_util: 0.6
     replicas_peak: 3
     replicas_min: 1
-    latency_s: 0.07382699998561293
-    in_flight: 221.481
-    cold_start_s: 0.22046589996898547
+    latency_s: 0.03244749997975305
+    in_flight: 97.3425
+    cold_start_s: 1.2510450999834575
     scale_signal: "queue_depth"
     gpu: {type: "NVIDIA L4 24GB", per_replica: 1, sharing: dedicated}
 evidence:
-  from_s1: {X_gpu_img_s: 1681.7355780560595, T_cold_s: 0.22046589996898547}
+  from_s1: {X_gpu_img_s: 2440.177225114934, T_cold_s: 1.2510450999834575}
   from_s2: {queue_policy_p95_wait_s: 2, cpu_policy_p95_wait_s: 157}
 cost:
   gpu_hour_usd: 0.80
