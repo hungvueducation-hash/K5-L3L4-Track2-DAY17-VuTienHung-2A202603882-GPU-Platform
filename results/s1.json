@@ -1,0 +1,11 @@
+{
+  "source": "bench_infer128.json",
+  "gpu": "NVIDIA GeForce RTX 3050",
+  "valid": true,
+  "X_gpu_img_s": 1681.7355780560595,
+  "batch": 128,
+  "p50_ms": 51.733150001382455,
+  "p95_ms": 73.82699998561293,
+  "T_cold_s": 0.22046589996898547,
+  "time": 1796140903.9287295
+}
